@@ -672,6 +672,7 @@ const CATEGORY_KEYWORDS={
   '咖啡/飲水代償':['咖啡','咖啡因','提神','熬夜','濃縮','拿鐵','手沖','美式','水喝不夠','脫水','忘記喝水','補水','電解質','代償'],
   '工作/任務壓力':['工作','任務','deadline','截止','加班','壓力','開會','會議','專案','進度','老闆','客戶','報告','趕工']
 };
+// 【同步註記】Daily Optimizer（daily_optimizer_v3.html 的 _moodAutoCategorize 與 MOOD_CATEGORY_KEYWORDS）有逐字複製本函式與 CATEGORY_KEYWORDS、EMOTIONS，修改時兩邊必須一起改
 // 規則式自動歸類：數值規則（moodScore<=3）＋ 關鍵字比對（emotionTags/impactFactors.detail/notes，全文 includes，不分大小寫）
 // 新增關鍵字或分類只需編輯 CATEGORY_KEYWORDS / FIXED_CATEGORIES，不需改動本函式
 function autoCategorize(entry){
@@ -1100,6 +1101,7 @@ function toggleCatConfirm(cat){
 function saveEntry(){
   const score=+document.getElementById('slider').value;
   const ts=new Date(entryDate);ts.setHours(new Date().getHours(),new Date().getMinutes(),0,0);
+  _reloadDBFromStorage();  // 寫入前重讀：Optimizer 等其他頁可能剛新增過紀錄，避免整份寫回時蓋掉
   DB.entries.push({id:'e_'+Date.now(),timestamp:ts.toISOString(),moodScore:score,emotionTags:[...selEmotions],impactFactors:selFactors.map(f=>({category:f.category,detail:f.detail})),notes:document.getElementById('notes').value,categories:[...new Set(selCategories)]});
   persist();document.getElementById('saved-e').textContent=moodInfo(score).emoji;document.getElementById('s-confirm').style.display='none';document.getElementById('s-saved').style.display='block';
 }
@@ -1830,6 +1832,26 @@ function renderCatIcon(cat){
   return _esc(cat.icon||'⭐');
 }
 
+// ── 跨頁同步保護 ──
+// Daily Optimizer 會直接寫入 wellness_v5；其他頁寫入時，這裡重讀記憶體 DB，避免之後 persist() 把舊資料整份寫回
+function _reloadDBFromStorage(){
+  DB=loadDB();
+  if(!DB.profile)DB.profile=freshDB().profile;
+  if(!DB.profile.people)DB.profile.people=[];
+  if(!DB.profile.peopleCats)DB.profile.peopleCats=[];
+  if(!DB.customCats)DB.customCats=[];
+  if(!DB.catOverrides)DB.catOverrides={};
+}
+window.addEventListener('storage',function(e){
+  if(e.key!==null&&e.key!==KEY)return;
+  _reloadDBFromStorage();
+  const act=document.querySelector('.view.active');
+  // 記錄頁（tracker）填寫中不重繪，避免清掉輸入；其餘分頁重繪
+  if(!act)return;
+  if(act.id==='view-home')renderHome();
+  else if(act.id==='view-insights')renderInsights();
+  else if(act.id==='view-profile')loadProfile();
+});
 // ── INIT ──
 initTracker();
 go(localStorage.getItem('md_last_view') || 'home');
