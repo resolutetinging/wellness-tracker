@@ -62,6 +62,13 @@ input[type=color]::-webkit-color-swatch{border:none;border-radius:50%;}
 .pbar.done{background:var(--pr);}
 .seg-lbl{font-size:10px;color:var(--faint);margin-top:4px;text-align:center;}
 .seg-lbl.active{color:var(--pr);font-weight:600;}
+/* 目錄：僅設定／HD view 顯示的懸浮按鈕（位置對齊 480px 內容欄、在底部 nav 上方） */
+#toc-fab,#toc-panel{display:none;}
+#toc-fab.show{display:block;position:fixed;right:max(16px,calc((100vw - 480px)/2 + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:190;background:var(--pr);color:#fff;border:none;border-radius:20px;padding:9px 16px;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;font-family:inherit;}
+#toc-panel.open{display:flex;position:fixed;right:max(16px,calc((100vw - 480px)/2 + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 130px);z-index:190;width:min(260px,calc(100vw - 32px));max-height:min(60vh,calc(100vh - 220px));overflow-y:auto;flex-direction:column;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.2);}
+#toc-panel a{font-size:12px;color:var(--ink2);background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;text-decoration:none;cursor:pointer;}
+#toc-panel a.active{background:var(--pr);color:#fff;border-color:var(--pr);}
+[data-sec]{scroll-margin-top:14px;}
 #nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:rgba(236,234,232,.95);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom,14px);}
 .nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:9px 0;transition:all .2s;opacity:.38;}
 .nb.active{opacity:1;transform:scale(1.07);}
@@ -322,7 +329,7 @@ html.in-iframe .mb12{margin-bottom:8px;}
 <div id="view-hd" class="view">
   <h1 style="font-size:26px;font-weight:700;margin-bottom:4px;">Human Design</h1>
   <div style="font-size:11px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px;">chart & manual</div>
-  <div class="glass card-p mb12" id="hd-upload-card">
+  <div data-sec="sec-hd-chart" class="glass card-p mb12" id="hd-upload-card">
     <div class="sec-title">🔮 Chart AI 解析</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.7;">上傳人類圖截圖（可多張），AI 自動解析通道、中心、門闕。</div>
     <label id="hd-dropzone" style="display:flex;flex-direction:column;align-items:center;gap:6px;border:1.5px dashed var(--border);border-radius:14px;padding:18px;cursor:pointer;background:var(--bg2);">
@@ -340,7 +347,7 @@ html.in-iframe .mb12{margin-bottom:8px;}
     <div id="hd-parse-result" style="display:none;margin-top:12px;"></div>
     <div id="hd-parse-error" style="display:none;margin-top:10px;font-size:13px;color:var(--rose);padding:10px;background:var(--rose-bg);border-radius:10px;"></div>
   </div>
-  <div class="glass card-p mb12">
+  <div data-sec="sec-hd-manual-set" class="glass card-p mb12">
     <button class="accordion-btn" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.arr').textContent=this.nextElementSibling.classList.contains('open')?'▲':'▼'" style="width:100%;padding:0 0 0 0;">
       <span class="sec-title" style="margin-bottom:0;">🌌 手動設定</span>
       <span class="arr" style="font-size:10px;color:var(--faint);">▼</span>
@@ -358,11 +365,11 @@ html.in-iframe .mb12{margin-bottom:8px;}
     <button class="btn btn-pr" style="margin-top:14px;" onclick="saveHDProfile()">儲存 HD 設定</button>
     </div><!-- end accordion-body -->
   </div>
-  <div class="glass card-p mb12">
+  <div data-sec="sec-hd-centers" class="glass card-p mb12">
     <div class="sec-title">📖 九大中心參照</div>
     <div id="hd-centers-ref"></div>
   </div>
-  <div class="glass card-p mb12">
+  <div data-sec="sec-hd-channels" class="glass card-p mb12">
     <div class="sec-title">🔗 通道狀態說明</div>
     <div style="display:flex;flex-direction:column;gap:8px;">
       <div style="padding:10px;background:rgba(88,128,104,.1);border-radius:10px;"><b style="font-size:13px;">整段連接（Defined）</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6;">兩端閘道都有行星啟動，能量穩定固定。你天生擁有的特質，不受外界影響。別人會感受到你的能量場。</div></div>
@@ -370,7 +377,7 @@ html.in-iframe .mb12{margin-bottom:8px;}
       <div style="padding:10px;background:var(--bg2);border-radius:10px;"><b style="font-size:13px;">空白（Open / Undefined）</b><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6;">未被啟動，開放接收他人能量。是你學習與智慧的來源，也是條件化最深的地方。</div></div>
     </div>
   </div>
-  <div class="glass card-p mb12" id="hd-manual-card" style="display:none;">
+  <div data-sec="sec-hd-manual" class="glass card-p mb12" id="hd-manual-card" style="display:none;">
     <div class="sb mb12">
       <div class="sec-title" style="margin-bottom:0;">📜 人生使用手冊</div>
       <button onclick="copyHDResult()" style="font-size:11px;padding:4px 10px;border-radius:8px;border:1px solid var(--lavender);background:transparent;color:var(--lavender);cursor:pointer;font-family:inherit;">複製</button>
@@ -383,7 +390,7 @@ html.in-iframe .mb12{margin-bottom:8px;}
 <div id="view-profile" class="view">
   <h1 style="font-size:26px;font-weight:700;margin-bottom:4px;">Settings</h1>
   <div style="font-size:11px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px;">profile & wellbeing</div>
-  <div class="glass card-p mb12">
+  <div data-sec="sec-set-backup" class="glass card-p mb12">
     <div class="c-toggle" data-card="c-backup" onclick="toggleCard('c-backup')">
       <div class="sec-title" style="margin-bottom:0;">💾 資料備份</div>
       <span class="chev">▾</span>
@@ -401,13 +408,13 @@ html.in-iframe .mb12{margin-bottom:8px;}
     </div>
   </div>
   <div id="import-status" style="display:none;margin-bottom:12px;padding:14px 16px;border-radius:14px;font-size:13px;line-height:1.6;"></div>
-  <div class="glass card-p mb12">
+  <div data-sec="sec-set-cat" class="glass card-p mb12">
     <div class="sec-title">🗂 Categories 回填</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6;">為缺少 Categories 欄位的舊記錄執行一次性自動歸類（規則式關鍵字比對）。已存在 Categories 欄位的記錄（含手動確認過的空陣列）不會被覆寫。</div>
     <button class="btn btn-pr btn-sm" onclick="backfillCategories()">▶ 執行回填</button>
     <div id="backfill-status" style="display:none;margin-top:10px;font-size:13px;color:var(--muted);"></div>
   </div>
-  <div class="glass card-p mb12">
+  <div data-sec="sec-set-blank" class="glass card-p mb12">
     <div class="sec-title">📅 歷史空白日備填</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6;">為指定日期區間內完全沒有記錄的每一天，新增一筆指定心情分數的備填記錄（不會動到已有記錄的日子）。備填記錄會另外標記，可用下方按鈕整批清除重來。</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
@@ -430,7 +437,7 @@ html.in-iframe .mb12{margin-bottom:8px;}
     </div>
     <div id="backfill-mood-status" style="display:none;margin-top:10px;font-size:13px;color:var(--muted);"></div>
   </div>
-  <div class="glass card-p mb12">
+  <div data-sec="sec-set-people" class="glass card-p mb12">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
       <div class="sec-title" style="margin-bottom:0;">👥 我的人際圈</div>
       <button class="btn btn-pr btn-sm" style="padding:7px 14px;font-size:13px;" onclick="showAddPeopleCat()">＋ 新增分類</button>
@@ -443,7 +450,7 @@ html.in-iframe .mb12{margin-bottom:8px;}
     <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">名單會出現在記錄頁「朋友」選項中</div>
     <div id="people-list"></div>
   </div>
-  <div class="glass card-p mb12">
+  <div data-sec="sec-set-factor" class="glass card-p mb12">
     <div class="c-toggle" data-card="c-cats" onclick="toggleCard('c-cats')">
       <div class="sec-title" style="margin-bottom:0;">🎯 因子管理</div>
       <span class="chev">▾</span>
@@ -485,7 +492,7 @@ html.in-iframe .mb12{margin-bottom:8px;}
       </div>
     </div>
   </div>
-  <div class="glass card-p mb12">
+  <div data-sec="sec-set-ai" class="glass card-p mb12">
     <div class="c-toggle" data-card="c-groq" onclick="toggleCard('c-groq')">
       <div class="sec-title" style="margin-bottom:0;">🤖 AI Analysis (Groq)</div>
       <span class="chev">▾</span>
@@ -504,7 +511,7 @@ html.in-iframe .mb12{margin-bottom:8px;}
        cc_autosync.js 的白名單裡，靠 Control Center 自動備份即可；且原本的 gistPush()
        寫法是「抓 Gist 裡第一個檔案直接覆蓋」，跟 Control Center 共用同一個 gist_id 時
        有覆蓋掉別的 App 資料的風險，功能重複又有安全疑慮，直接移除。 -->
-  <div class="glass card-p" style="border-color:rgba(160,90,80,.18);">
+  <div data-sec="sec-set-data" class="glass card-p" style="border-color:rgba(160,90,80,.18);">
     <div class="c-toggle" data-card="c-danger" onclick="toggleCard('c-danger')">
       <div class="sec-title" style="color:var(--rose);margin-bottom:0;">🗑 資料管理</div>
       <span class="chev">▾</span>
@@ -524,6 +531,9 @@ html.in-iframe .mb12{margin-bottom:8px;}
   <button class="nb" data-v="hd" onclick="go('hd')"><span class="ni">🌌</span><span class="nl">HD</span></button>
   <button class="nb" data-v="profile" onclick="go('profile')"><span class="ni">⚙️</span><span class="nl">Settings</span></button>
 </nav>
+
+<button type="button" id="toc-fab" aria-expanded="false" aria-controls="toc-panel">☰ 目錄</button>
+<div id="toc-panel" role="navigation" aria-label="目錄"></div>
 
 <div id="modal-bg" class="modal-bg" style="display:none;" onclick="if(event.target===this)closeModal()">
   <div class="modal-box">
@@ -765,6 +775,7 @@ function go(v){
   if(v==='hd')loadHD();
   localStorage.setItem('md_last_view', v);
   window.scrollTo(0,0);
+  if(typeof tocRefresh==='function')tocRefresh();
 }
 function openTrackerWithDate(y,m,d){
   const pad=n=>String(n).padStart(2,'0');
@@ -1852,9 +1863,61 @@ window.addEventListener('storage',function(e){
   else if(act.id==='view-insights')renderInsights();
   else if(act.id==='view-profile')loadProfile();
 });
+// ── 目錄（僅設定／HD view；面板內容依目前 view，隱藏的區塊不列）──
+const TOC_DEFS={
+  profile:[['sec-set-backup','💾 資料備份'],['sec-set-cat','🗂 Categories 回填'],['sec-set-blank','📅 歷史空白日備填'],['sec-set-people','👥 我的人際圈'],['sec-set-factor','🎯 因子管理'],['sec-set-ai','🤖 AI Analysis (Groq)'],['sec-set-data','🗑 資料管理']],
+  hd:[['sec-hd-chart','🔮 Chart AI 解析'],['sec-hd-manual-set','🌌 手動設定'],['sec-hd-centers','📖 九大中心參照'],['sec-hd-channels','🔗 通道狀態說明'],['sec-hd-manual','📜 人生使用手冊']]
+};
+var tocRefresh=function(){};
+function initToc(){
+  const fab=document.getElementById('toc-fab'), panel=document.getElementById('toc-panel');
+  if(!fab||!panel) return;
+  let pref=null, lock=false, lockT=null, lockMax=null, builtKey='', secs=[], ticking=false;
+  const curView=()=>{const a=document.querySelector('.view.active');return a?a.id.replace('view-',''):'';};
+  const secEl=id=>document.querySelector('[data-sec="'+id+'"]');
+  const visible=el=>el&&el.offsetParent!==null;
+  const setOpen=o=>{panel.classList.toggle('open',o);fab.setAttribute('aria-expanded',o?'true':'false');};
+  const setActive=id=>panel.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.dataset.t===id));
+  const unlock=()=>{lock=false;clearTimeout(lockT);clearTimeout(lockMax);};
+  // 重建面板（view 切換或區塊顯示狀態改變時）
+  function rebuild(){
+    const v=curView(), defs=TOC_DEFS[v];
+    if(!defs){ fab.classList.remove('show'); setOpen(false); builtKey=''; secs=[]; return; }
+    const vis=defs.filter(d=>visible(secEl(d[0])));
+    const key=v+'|'+vis.map(d=>d[0]).join(',');
+    fab.classList.toggle('show',vis.length>0);
+    if(key===builtKey) return;
+    builtKey=key; panel.innerHTML='';
+    vis.forEach(d=>{const a=document.createElement('a');a.dataset.t=d[0];a.textContent=d[1];a.href='#'+d[0];
+      a.addEventListener('click',e=>{e.preventDefault();setOpen(false);pref=d[0];setActive(d[0]);lock=true;
+        clearTimeout(lockT);clearTimeout(lockMax);lockT=setTimeout(unlock,400);lockMax=setTimeout(unlock,1000);
+        secEl(d[0]).scrollIntoView({block:'start'});});
+      panel.appendChild(a);});
+    secs=vis.map(d=>secEl(d[0]));
+  }
+  function update(){ ticking=false; rebuild(); if(!secs.length||lock) return;
+    const line=window.innerHeight*0.3; let cur=secs[0];
+    { const pe0=pref&&secEl(pref); if(pe0&&visible(pe0)){ const t0=pe0.getBoundingClientRect().top; if(t0>=-5&&t0<=window.innerHeight*0.5){ setActive(pref); return; } } }
+    if(window.scrollY>4){ for(const el of secs){ if(el.getBoundingClientRect().top<=line) cur=el; }
+      if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){ cur=secs[secs.length-1];
+        const pe=pref&&secEl(pref); const q=pe&&visible(pe)&&pe.getBoundingClientRect(); if(q&&q.top>=0&&q.top<window.innerHeight) cur=pe; } }
+    setActive(cur.dataset.sec); }
+  const sched=()=>{ if(!ticking){ ticking=true; requestAnimationFrame(update); } };
+  tocRefresh=function(){ pref=null; unlock(); setOpen(false); builtKey=''; sched(); };
+  fab.addEventListener('click',e=>{e.stopPropagation();setOpen(!panel.classList.contains('open'));});
+  document.addEventListener('click',e=>{if(!panel.contains(e.target)&&e.target!==fab) setOpen(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') setOpen(false);});
+  window.addEventListener('scroll',()=>{ if(lock){clearTimeout(lockT);lockT=setTimeout(()=>{unlock();sched();},150);} sched(); },{passive:true});
+  ['wheel','touchmove','keydown'].forEach(ev=>window.addEventListener(ev,()=>{pref=null;},{passive:true}));
+  window.addEventListener('resize',sched);
+  // 內容為非同步渲染／可收合，高度變動時重算並同步連結可見性
+  if('ResizeObserver' in window) new ResizeObserver(sched).observe(document.body);
+  tocRefresh();
+}
 // ── INIT ──
 initTracker();
 go(localStorage.getItem('md_last_view') || 'home');
+initToc();
 </script>
 <script src="https://resolutetinging.github.io/control-center/cc_track.js" data-cc-key="mental" data-cc-label="Mental Dashboard"></script>
 </body>
