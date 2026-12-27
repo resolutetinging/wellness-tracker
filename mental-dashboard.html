@@ -547,6 +547,7 @@ html.in-iframe .mb12{margin-bottom:8px;}
 
 <script>
 'use strict';
+function localYMD(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 const KEY='wellness_v5';
 // XSS防護：_esc()用於一般文字內容/雙引號屬性值；_escJsAttr()用於 onclick="fn('${x}')" 這種
 // 雙層情境（先做JS字串跳脫防止提早結束'...'，再做HTML屬性跳脫防止跳出"..."屬性本身）
@@ -868,7 +869,7 @@ function editEntry(id){
     const sel=editFactors.some(f=>f.category===k);
     return`<button type="button" onclick="toggleEditCat(this,'${_escJsAttr(k)}')" data-cat="${_esc(k)}" style="display:inline-block;padding:5px 12px;border-radius:100px;font-size:12px;cursor:pointer;border:1.5px solid ${sel?cat.color:'var(--border)'};background:${sel?cat.color:'transparent'};color:${sel?'#fff':'var(--ink2)'};margin:2px;font-family:inherit;white-space:nowrap;">${_esc(cat.icon)} ${_esc(cat.label)}</button>`;
   }).join('');
-  const eDateStr=new Date(e.timestamp).toISOString().split('T')[0];
+  const eDateStr=localYMD(new Date(e.timestamp));
   document.getElementById('modal-body').innerHTML=`
     <div style="display:flex;flex-direction:column;gap:14px;">
       <div>
@@ -1003,8 +1004,8 @@ let editCategories=[];
 
 function initTracker(dateOverride){
   entryDate=dateOverride?new Date(dateOverride+'T12:00:00'):new Date();
-  const ts=entryDate.toISOString().split('T')[0];
-  const todayStr=new Date().toISOString().split('T')[0];
+  const ts=localYMD(entryDate);
+  const todayStr=localYMD(new Date());
   const el=document.getElementById('entry-date-input');
   if(el){el.value=ts;el.max=todayStr;}
   renderEmotionChips();
